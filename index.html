@@ -441,6 +441,46 @@ html.fkg-on,html.fkg-on body{overflow:hidden}
 .sflash{animation:sflash 1.6s ease-out}
 @keyframes sflash{0%,40%{box-shadow:0 0 0 3px var(--acc);border-radius:12px}}
 @media (min-width:760px){.sheet-bg.sbg{padding-top:7vh}.sheet.srch{border-radius:20px;padding-top:10px}}
+/* ===== scroll pass: no sideways strips, compact screens ===== */
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));grid-template-rows:100%;grid-auto-rows:100%;overflow:hidden;gap:7px}
+.mini .ms{width:auto}
+.mini .ms.empty2{grid-column:1/-1}
+.mini.fill{display:flex}
+.mini.w7{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.mini.w7 .ms{padding:5px 1px}
+.rowx>.ms.add{width:66px}
+.sheet .chips{flex-wrap:wrap;overflow:visible}
+.sbar{position:sticky;bottom:0;margin:0 -14px calc(-16px - env(safe-area-inset-bottom));padding:8px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -8px 14px -10px rgba(8,14,30,.35);z-index:2}
+.quick{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.quick button{font-size:12px;padding:6px 1px;gap:3px;min-height:62px}
+.quick button span{width:32px;height:32px}
+.fontgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.fontgrid button{padding:6px 3px;border-radius:12px;min-height:48px}
+.fontgrid button b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fontgrid button small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.tight .set{min-height:46px;padding:6px 0}
+/* tap targets >= 44px (HIG) */
+.hb,.topband .hbs .hb,.daynav button.nb,.sx{width:44px;height:44px}
+.acts2 button{height:44px;min-width:44px}
+.qty button,.stepper button{width:44px;height:44px}
+.chip{height:44px;border-radius:22px}
+.swatches button{width:44px;height:44px}
+.seg button{min-height:44px;display:flex;align-items:center;justify-content:center}
+.daypick button{height:44px}
+.mini.w7{gap:3px}
+.mini .ms .nm2{line-height:1.3}
+.topband .nm{position:static!important;transform:none!important;flex:1;width:auto!important}
+@media (max-width:759px){.topband .nm b{font-size:clamp(21px,6.9vw,34px)!important;letter-spacing:2px!important}}
+@media (max-width:359px){.acts2 button{min-width:40px;height:44px;padding:0 6px}.acts2{gap:4px}.drow{gap:6px;padding:8px 7px}.drow .tcol{width:50px}}
+.ms .pct+.nm2{-webkit-line-clamp:2;font-size:12px;line-height:1.15}
+.qh{min-height:44px;margin-bottom:3px}
+.drow .tx{min-height:44px;display:flex;flex-direction:column;justify-content:center}
+@media (min-width:760px){
+ main:not(.mhome)>.mecols{max-width:1000px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ .mecols .label2:first-child{margin-top:0}
+ .quad .mini{grid-template-rows:none;grid-auto-rows:auto;overflow:visible}
+ .quad .mini .ms{min-height:84px}
+}
 </style>
 </head>
 <body>
@@ -620,7 +660,7 @@ function namePromptV(){return `<div class="npbg"></div><div class="npop" role="d
 
 // ---------- الرئيسية ----------
 const msAdd=(a,v,ic,l)=>`<button class="ms add" data-a="${a}" data-v="${v||''}"><span class="pl">${ic}</span>${l}</button>`;
-const band=(k,ic,t,sub,goto,items,add,empty)=>`<section class="qc" style="--h:${HUE[k]}"><span class="wm">${ic}</span><button class="qh" data-a="tab" data-v="${goto}"><span class="qi">${ic}</span><span class="tt"><b>${t}</b><small>${sub}</small></span><span class="more">${T('all')}${I.chev}</span></button><div class="rowx"><div class="mini">${items.length?items.join(''):`<div class="ms empty2">${empty}</div>`}</div>${add}</div></section>`;
+const band=(k,ic,t,sub,goto,items,add,empty)=>`<section class="qc" style="--h:${HUE[k]}"><span class="wm">${ic}</span><button class="qh" data-a="tab" data-v="${goto}"><span class="qi">${ic}</span><span class="tt"><b>${t}</b><small>${sub}</small></span><span class="more">${T('all')}${I.chev}</span></button><div class="rowx"><div class="mini${k==='week'?' w7':''}">${items.length?items.join(''):`<div class="ms empty2">${empty}</div>`}</div>${add}</div></section>`;
 function homeV(){const nn=notifs().length,d=new Date(),t=dayStart();
  const O=occ(t),dn=O.filter(o=>st(t,o.a)==='done').length,nx=O.find(o=>status(t,o)==='now'||status(t,o)==='next');
  const ws=weekStart();let wTot=0,wCl=0;const wd=WEEK.map((w,i)=>{const dd=new Date(ws);dd.setDate(ws.getDate()+i);const o=occ(dd),c=clashes(dd).length;wTot+=o.length;wCl+=c;return{dd,o,c,w}});
@@ -630,7 +670,7 @@ function homeV(){const nn=notifs().length,d=new Date(),t=dayStart();
  return `<div class="quad${an}">
  <div class="topband">${LOGO(64)}<div class="nm"><b class="wm3d">ROUTINA</b><span>${d.toLocaleDateString(S.lang==='en'?'en-GB':'ar-KW-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}</span></div><div class="hbs"><button class="hb" data-a="search" aria-label="${T('search')}">${I.search}</button><button class="hb" data-a="notifs" aria-label="${T('notifs')}">${I.bell}${nn?`<span class="badge">${nn}</span>`:''}</button></div></div>
  ${band('today',I.clock,T('today'),T('todaySub',dn,O.length,nx?`${fmtT(nx.s)} ${esc(aName(nx.a))}`:''),'today',O.map(o=>{const s=status(t,o);return `<button class="ms ${s==='done'?'got':s==='skip'?'skip':s==='now'?'now':s==='missed'?'miss':''}" data-a="mark" data-v="${o.a.id}">${s==='done'?`<span class="chk">${I.check}</span>`:''}${icBox(o.a.ic,s==='done'?'rgba(255,255,255,.35)':o.a.color)}<span class="nm2">${esc(aName(o.a))}</span><span class="tm">${fmtT(o.s)}</span></button>`}),msAdd('newAct','',I.plus,T('add')),T('todayEmpty'))}
- ${band('week',I.cal,T('week'),T('weekSub',wTot,wCl),'week',wd.map(x=>`<button class="ms ${iso(x.dd)===iso(t)?'today':''}" data-a="openDay" data-v="${iso(x.dd)}"><span class="nm2">${T('D')[x.w]}</span><span class="big">${x.o.length}</span><span class="dots">${x.o.slice(0,8).map(o=>`<i style="background:${o.a.color}"></i>`).join('')}</span>${x.c?`<span class="q" style="color:var(--red)">!</span>`:''}</button>`),msAdd('newAct','',I.plus,T('add')),'')}
+ ${band('week',I.cal,T('week'),T('weekSub',wTot,wCl),'week',wd.map(x=>`<button class="ms ${iso(x.dd)===iso(t)?'today':''}" data-a="openDay" data-v="${iso(x.dd)}"><span class="nm2">${T('D')[x.w]}</span><span class="big">${x.o.length}</span><span class="dots">${x.o.slice(0,8).map(o=>`<i style="background:${o.a.color}"></i>`).join('')}</span>${x.c?`<span class="q" style="color:var(--red)">!</span>`:''}</button>`),'','')}
  ${band('acts',I.layers,T('acts'),T('acSub',S.acts.length),'acts',[...S.acts].sort((a,b)=>toMin(a.start)-toMin(b.start)).map(a=>`<button class="ms" data-a="editAct" data-v="${a.id}">${icBox(a.ic,a.color)}<span class="nm2">${esc(aName(a))}</span><span class="tm">${fmtT(toMin(a.start))}</span></button>`),msAdd('newAct','',I.plus,T('add')),T('acEmpty'))}
  ${band('prog',I.trophy,T('prog'),T('progSub',R.p),'prog',S.acts.length?[`<div class="ms"><span class="pct">${rt.p==null?'—':rt.p+'%'}</span><span class="nm2">${T('pToday')}</span></div>`,`<div class="ms"><span class="pct">${R.p==null?'—':R.p+'%'}</span><span class="nm2">${T('pWeek')}</span></div>`,`<div class="ms"><span class="pct">${streak()}</span><span class="nm2">${T('streak')}</span></div>`,...(best?[`<div class="ms">${icBox(best.ic,best.color)}<span class="nm2">${esc(aName(best))}</span><span class="tm">${T('best')}</span></div>`]:[])]:[],msAdd('tab','prog',I.trophy,T('sum')),T('progSub',null))}
  </div>`}
@@ -672,16 +712,16 @@ function progV(){const ws=weekStart(weekOff),R=rate(ws,7);const we=new Date(ws);
 
 // ---------- حسابي ----------
 function meV(){loadAllFonts();const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;const FKCARD=FKG.card();
- return `${FKCARD}<div class="card"><div class="set"><span class="si">${I.user}</span><div class="tx"><input class="input" id="setName" value="${esc(S.user.name)}" placeholder="${T('name')}" style="height:44px"></div></div>
+ return `<div class="mecols"><div>${FKCARD}<div class="card"><div class="set"><span class="si">${I.user}</span><div class="tx"><input class="input" id="setName" value="${esc(S.user.name)}" placeholder="${T('name')}" style="height:44px"></div></div>
  <div class="set"><span class="si">${I.spark}</span><div class="tx">${T('lang')}</div>${seg('setLang',[['ar','العربية'],['en','English']],S.lang)}</div>
  <div class="set"><span class="si">${I.moon}</span><div class="tx">${T('theme')}</div>${seg('setTheme',[['auto',T('auto')],['light',T('light')],['dark',T('dark')]],S.set.theme)}</div></div>
- <p class="label2">${T('font')}</p><div class="fontgrid">${FONTS.map(([f])=>`<button class="${(S.set.font||'Readex Pro')===f?'on':''}" data-a="setFont" data-v="${f}" style="font-family:'${f}'"><b>روتين يومك</b><small>${f}</small></button>`).join('')}</div>
+ </div><div><p class="label2">${T('font')}</p><div class="fontgrid">${FONTS.map(([f])=>`<button class="${(S.set.font||'Readex Pro')===f?'on':''}" data-a="setFont" data-v="${f}" style="font-family:'${f}'"><b>روتين يومك</b><small>${f}</small></button>`).join('')}</div>
  <p class="label2">${T('data')} <small style="font-weight:400">· ${T('dataD')}</small></p>
- <div class="card"><button class="set" data-a="loadDemo"><span class="si">${I.layers}</span><div class="tx">${T('fillDemo')}</div></button>
+ <div class="card tight"><button class="set" data-a="loadDemo"><span class="si">${I.layers}</span><div class="tx">${T('fillDemo')}</div></button>
  <button class="set" data-a="clearLog"><span class="si">${I.undo}</span><div class="tx">${armed==='log'?T('sure'):T('clearLog')}</div></button>
  <button class="set" data-a="replay"><span class="si">${I.spark}</span><div class="tx">${T('replay')}</div></button>
  <button class="set" data-a="showNotice"><span class="si">${I.shield}</span><div class="tx">${T('showNotice')}</div></button>
- <button class="set" data-a="wipe"><span class="si" style="background:var(--red-soft);color:var(--red)">${I.trash}</span><div class="tx" style="color:var(--red)">${armed==='wipe'?T('resetSure'):T('reset')}</div></button></div>
+ <button class="set" data-a="wipe"><span class="si" style="background:var(--red-soft);color:var(--red)">${I.trash}</span><div class="tx" style="color:var(--red)">${armed==='wipe'?T('resetSure'):T('reset')}</div></button></div></div></div>
  <p class="demo">ROUTINA — ${S.lang==='en'?'trial version · Idea & development: Abdulrahman Al-Fahad':'نسخة تجريبية · الفكرة والتطوير: عبدالرحمن الفهد'}<br><span class="fakkah" style="margin-top:6px;color:var(--ink)">${NOTCH}FIKKHA</span></p>`}
 
 // ---------- النوافذ ----------
@@ -696,7 +736,7 @@ function actSheet(){const a=sheet.draft;const durs=[15,30,45,60,90,120,180,450,4
  <div class="g"><p class="label">${T('days')}</p><div class="daypick">${WEEK.map(w=>`<button class="${a.days.includes(w)?'on':''}" data-a="dDay" data-v="${w}">${T('DS')[w]}</button>`).join('')}</div></div>
  <div class="g"><p class="label">${T('icon')}</p><div class="icgrid">${ICS.map(k=>`<button class="${a.ic===k?'on':''}" data-a="dIc" data-v="${k}">${I[k]}</button>`).join('')}</div></div>
  <div class="g"><p class="label">${T('color')}</p><div class="swatches">${COLORS.map(x=>`<button style="background:${x}" class="${a.color===x?'on':''}" data-a="dCol" data-v="${x}"></button>`).join('')}</div></div>
- <button class="btn" data-a="saveAct">${T('save')}</button>${sheet.isNew?'':`<button class="btn red sm" style="margin-top:8px" data-a="delAct">${armed==='a'+a.id?T('sure'):T('del')}</button>`}`}
+ <div class="sbar"><button class="btn" data-a="saveAct">${T('save')}</button>${sheet.isNew?'':`<button class="btn red sm" style="margin-top:8px" data-a="delAct">${armed==='a'+a.id?T('sure'):T('del')}</button>`}</div>`}
 function notifSheet(){const N=notifs();return `<h3>${I.bell.replace('<svg','<svg style="width:24px;height:24px"')} ${T('notifs')}</h3>${N.length?`<div class="card">${N.map(n=>`<button class="nt" data-a="${n.day?'openDay':'tab'}" data-v="${n.day||'today'}"><span class="ni" style="background:${n.c==='red'?'var(--red-soft)':n.c==='amber'?'var(--amber-soft)':'var(--soft)'};color:${n.c==='red'?'var(--red)':n.c==='amber'?'var(--amber)':'var(--acc)'}">${I[n.ic]||I.alert}</span><span class="tx">${esc(n.t)}</span></button>`).join('')}</div>`:`<div class="empty"><b>${T('noNotifs')}</b></div>`}<p class="demo">${T('notifNote')}</p>`}
 
 // ================= البحث الشامل =================
